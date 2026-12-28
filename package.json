@@ -5,7 +5,9 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "agent": "node src/agent.js",
+    "test": "node tests/agent.test.js"
   },
   "keywords": [
     "cart",
