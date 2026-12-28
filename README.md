@@ -42,6 +42,31 @@ R-Cart is a small sample shopping cart project built with Node.js and Express. I
 - data/products.json — sample product catalog
 - package.json — project configuration
 
+## Agentic SDLC workflow
+
+This project now includes an agent-style workflow that follows the requested lifecycle:
+
+1. Read the user story from a source file.
+2. Ask clarifying questions.
+3. Generate the requirements document.
+4. Design the system architecture.
+5. Review the design.
+6. Produce the implementation plan.
+7. Create the final PR-ready documentation set.
+
+Run the workflow with:
+
+```bash
+npm run agent
+```
+
+This will generate the following documents in the project root:
+
+- requirements.md
+- architecture.md
+- design-review.md
+- impl-plan.md
+
 ## Notes
 
 This project is intentionally lightweight and is designed as a starter scaffold for future enhancements such as checkout, authentication, or persistence.

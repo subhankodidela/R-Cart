@@ -1,5 +1,6 @@
 const express = require('express');
 const products = require('../data/products.json');
+const { validateCardDetails, authorizeCardPayment } = require('./payment-service');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -70,6 +71,51 @@ app.post('/api/cart/add', (req, res) => {
     message: 'Product added to cart.',
     item: { productId, quantity: qty }
   });
+});
+
+app.post('/api/checkout/credit-card', (req, res) => {
+  const {
+    orderId = 'order-unknown',
+    amount = 0,
+    cardholderName,
+    cardNumber,
+    expiry,
+    cvv,
+  } = req.body || {};
+
+  const validation = validateCardDetails({
+    cardholderName,
+    cardNumber,
+    expiry,
+    cvv,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      status: 'rejected',
+      message: 'Card information is invalid.',
+      errors: validation.errors,
+    });
+  }
+
+  try {
+    const payment = authorizeCardPayment({
+      amount,
+      orderId,
+      cardNumber,
+    });
+
+    return res.status(200).json({
+      status: 'approved',
+      message: 'Credit card payment authorized successfully.',
+      payment,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      status: 'rejected',
+      message: error.message,
+    });
+  }
 });
 
 app.listen(PORT, () => {
