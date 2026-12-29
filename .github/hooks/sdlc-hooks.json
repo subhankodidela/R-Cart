@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "npm test",
+        "timeout": 120
+      }
+    ]
+  }
+}

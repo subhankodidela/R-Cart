@@ -8,9 +8,18 @@ const PORT = process.env.PORT || 3000;
 let cart = [];
 
 app.use(express.json());
+app.use(express.static('public'));
 
 function findProductById(productId) {
   return products.find((product) => product.id === productId);
+}
+
+function calculateCartSubtotal() {
+  const subtotal = cart.reduce((total, item) => {
+    const product = findProductById(item.productId);
+    return total + (product ? product.price * item.quantity : 0);
+  }, 0);
+  return Number(subtotal.toFixed(2));
 }
 
 app.get('/api/health', (req, res) => {
@@ -28,15 +37,10 @@ app.get('/api/products', (req, res) => {
 });
 
 app.get('/api/cart', (req, res) => {
-  const subtotal = cart.reduce((total, item) => {
-    const product = findProductById(item.productId);
-    return total + (product ? product.price * item.quantity : 0);
-  }, 0);
-
   res.json({
     count: cart.length,
     items: cart,
-    subtotal: Number(subtotal.toFixed(2))
+    subtotal: calculateCartSubtotal(),
   });
 });
 
@@ -76,7 +80,6 @@ app.post('/api/cart/add', (req, res) => {
 app.post('/api/checkout/credit-card', (req, res) => {
   const {
     orderId = 'order-unknown',
-    amount = 0,
     cardholderName,
     cardNumber,
     expiry,
@@ -100,7 +103,7 @@ app.post('/api/checkout/credit-card', (req, res) => {
 
   try {
     const payment = authorizeCardPayment({
-      amount,
+      amount: calculateCartSubtotal(),
       orderId,
       cardNumber,
     });

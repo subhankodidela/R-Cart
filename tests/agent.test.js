@@ -1,5 +1,6 @@
 const assert = require('assert');
 const agent = require('../src/agent.js');
+const paymentService = require('../src/payment-service');
 
 assert.strictEqual(typeof agent.readJiraIssue, 'function');
 assert.strictEqual(typeof agent.analyzeJiraIssue, 'function');
@@ -64,5 +65,22 @@ assert.match(humanApprovalPrompt, /authorize merging this story branch/);
 
 const branchName = agent.buildGitBranchName('KAN-9', 'Credit Card Payment Option');
 assert.match(branchName, /feature\/kan-9-credit-card-payment/);
+
+const validCard = paymentService.validateCardDetails({
+  cardholderName: 'Test Customer',
+  cardNumber: '4111111111111111',
+  expiry: '12/30',
+  cvv: '123',
+});
+assert.strictEqual(validCard.isValid, true);
+
+const invalidCard = paymentService.validateCardDetails({
+  cardholderName: '',
+  cardNumber: '123',
+  expiry: '13/30',
+  cvv: 'x',
+});
+assert.strictEqual(invalidCard.isValid, false);
+assert.strictEqual(paymentService.maskCardNumber('4111111111111111'), '************1111');
 
 console.log('agent read/analyze functions are present, story generation respects user-entered requirements, the Jira story questions are reduced, human approval is required before merge, and PR/verification artifacts follow the required SDLC sections');
